@@ -1,6 +1,8 @@
-# Freefall v0.2.0 端侧加固与增强清单 (`client/`)
+# 基于 Freefall v0.2.0 的端侧扩展与增强清单 (`client/`)
 
-本目录基于上游 [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)（`v0.2.0`，commit `49a36d7`，MIT License）的 macOS 原生 Swift 客户端，针对真实多屏桌面环境、低延迟云端联动与中文语音交互做了以下 12 项核心增强：
+> 首先向 **[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)**（`v0.2.0`，commit `49a36d7`，MIT License）致敬！Freefall 在 macOS 原生 `ScreenCaptureKit` 采集、AX/HID 操控、四模式安全边界、硬件级 Barge-In 以及清晰的 `/v1/session` 协议设计上已经做得非常出色，为本项目奠定了坚实底座。
+
+在完整保留 Freefall 优秀原生架构的基础上，我们针对自建百毫秒云端联调、双屏重度日常、离线中文语音与本地 MCP 接入场景，补充了以下 12 项增强：
 
 1. **双屏自动跟随（`ClientSession.swift`）**：全屏模式下监听前台应用切换、语音唤起以及 `open <App>` 成功回执，自动探测目标应用主窗口所在显示器并平滑切换 `SCStream`（保持 `frameSeq` 单调递增），解决双屏切应用后仍只传主屏画面的“睁眼瞎”问题。
 2. **锁屏 / 休眠唤醒采集自愈（`ClientSession.swift`）**：监听 `screensDidWake`、`didWake`、`sessionDidBecomeActive`、`com.apple.screenIsUnlocked` 与显示器参数变化，防抖合并为单次采集重建；并为有权限时的瞬态启动失败增加最多 5 次退避重试。

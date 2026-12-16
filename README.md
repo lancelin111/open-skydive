@@ -7,6 +7,7 @@
 **开源百毫秒级 macOS 实时桌面操控全栈方案（Skydive 风格自研云端引擎 + 深度加固版 Freefall 原生端 + 离线语音 + MCP Server）**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e.svg)](LICENSE)
+[![Built on Freefall](https://img.shields.io/badge/Built%20on-Freefall%20v0.2.0-0ea5e9.svg)](https://github.com/walidboulanouar/freefall)
 [![Platform: macOS 14+](https://img.shields.io/badge/Platform-macOS%2014%2B%20Apple%20Silicon-38bdf8.svg)]()
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-3b82f6.svg)]()
 [![Swift: 6](https://img.shields.io/badge/Swift-6%20Native-f59e0b.svg)]()
@@ -22,12 +23,14 @@
 
 OpenAI 内部曝光的 macOS 实时桌面操控项目 **Skydive** 彻底改写了这一范式：操作延迟被压缩到 **百毫秒级（~150–300 ms）**，多步动作连贯丝滑，且支持随时语音/键鼠接管（Hardware Barge-In）。但 Skydive 是深度绑定私有流式多模态基座与私有基础设施的闭源系统。
 
-开源社区中，[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) 做出了非常扎实的 macOS 原生端侧实现（`ScreenCaptureKit` 抓屏、`CGEvent` / `AXUIElement` 操控、硬件级接管检测与清晰解耦的 `/v1/session` 协议），但受限于通用公有 API 与串行云端链路，距离 Skydive 的百毫秒实时响应与日常生产可用性仍有明显鸿沟。
+开源社区中，**[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)** 是目前 macOS 生态里把原生端侧工程做到极致的标杆项目——无论是 `ScreenCaptureKit` 零拷贝采集、`CGEvent` / `AXUIElement` 底层操控、硬件级接管打断，还是高度优雅且前后端彻底解耦的 `/v1/session` 协议与近 500 项单元测试，都堪称开源桌面 Agent 客户端的教科书级设计。可以说，**没有 Freefall 这么扎实、干净的客户端底座，我们根本不可能在这么短时间内把端云闭环跑通。**
 
-**Open-Skydive 的目标非常明确**：
+同时，由于 Freefall 的定位是面向广大用户的通用开源工具，默认需要兼容各类公有商业 API 与最严格的通用安全策略，因此在「自建百毫秒极速推理云端」以及「中文离线语音 / 双屏重度日常 / MCP 生态联动」上，正好留出了我们可以顺着它的协议继续往前推进的延伸空间。
+
+**Open-Skydive 正是站在 Freefall 的肩膀上完成的端云全栈实践**：
 1. 拆解并复盘 OpenAI Skydive 的端-边-云低延迟架构设计；
-2. 保留并深度加固 Freefall 优秀的 macOS 原生 Swift 客户端；
-3. 从零自研一套百毫秒级 **Skydive-Cloud 云端反应引擎**（支持任意 OpenAI/Anthropic 兼容高速多模态模型，实测对接自建 `Qwen3.8-Flash-Next` 首动作中位数低至 **`93.9 ms`**）；
+2. 完整复用并细化加固 Freefall 极其优秀的 macOS 原生 Swift 客户端；
+3. 顺着 Freefall 优雅的 `/v1/session` 协议，从零自研一套百毫秒级 **Skydive-Cloud 云端反应引擎**（支持任意 OpenAI/Anthropic 兼容高速多模态模型，实测对接自建 `Qwen3.8-Flash-Next` 首动作中位数低至 **`93.9 ms`**）；
 4. 补齐**本地离线单键中文语音、蓝牙遥控器一键唤起、双屏自动跟随、永久签名防丢权限、以及本地 stdio MCP Server**，将整套全流程打包为一个开箱即用的开源工程。
 
 ---
@@ -50,32 +53,39 @@ OpenAI 内部曝光的 macOS 实时桌面操控项目 **Skydive** 彻底改写�
 
 ---
 
-## 三、开源 Freefall 做了什么？又解决不了什么？
+## 三、致敬开源 Freefall：为什么它是极佳底座？又有哪些延伸空间？
 
-<img src="assets/architecture-flow.png" alt="Open-Skydive Full Pipeline & Freefall Gap Analysis" width="100%" />
+<img src="assets/architecture-flow.png" alt="Open-Skydive Full Pipeline & Freefall Synergy" width="100%" />
 
-[Freefall](https://github.com/walidboulanouar/freefall)（MIT License）在 **macOS 原生客户端工程** 上打下了极好的基础：
-- 成熟的 Swift 6 原生采集（`ScreenCaptureKit` + `FrameGate` 亮度网格变化门控 + 自隐藏）；
-- 完整的四模式执行器（`Drive` 真实 HID、`Background` 后台 AX/`CGEventPostToPid`、`Guide` 屏幕标注引导、`Dry-run` 安全演练）；
-- 硬件级 `UserInputTap` 接管打断（动鼠标 / 双击 `Esc` 急停并自动释放卡住的修饰键）；
-- 清晰干净的客户端 ↔ 大脑协议（`/v1/session` + 13 字节二进制媒体帧 + JSON 信封）。
+> **强烈推荐给原项目点个 Star 👉 [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)**
+> 在深度逐行读完 Freefall 的 Swift 与 Python 源码后，我们由衷佩服作者在 macOS 底层工程上的功力——市面上绝大多数 GUI Agent 还停留在 Python 调 `screencapture` + `pyautogui` 的玩具阶段，而 Freefall 直接拿出了工业级原生实现：
 
-但当我们直接把 Freefall 推到真实日常高强度使用时，暴露出 **4 类它本身解决不了的核心硬伤**：
+### Freefall 做得极其惊艳的地方
+1. **教科书级的 Swift 6 原生分层架构与工程洁癖**：清晰拆分为 `FreefallCore`（纯逻辑零窗口依赖）、`FreefallClient`（macOS 系统桥接）、`FreefallApp`（UI）三层，自带 **470+ 项 Swift 单元测试** 以及机器可读的 [freefall-protocol.v1.json](protocol/freefall-protocol.v1.json) 协议契约，阅读和二次开发体验极佳；
+2. **极深的 macOS 底层操控功底**：
+   - `ScreenCaptureKit` 捕获 + `256×160` 亮度网格 `FrameGate` 变更门控 + 自隐藏 + 单 App 隐私遮罩（Private Mode）；
+   - `Background` 无感后台操控中，不仅优先调用 `AXUIElement` 原生动作并做 10ms 轮询验证 Electron/Chromium 异步 DOM 生效，降级到 `CGEvent.postToPid` 时还精准手动填充了私有字段 `CGEventField(91/92)`（`windowUnderPointer` / `windowThatCanHandle`），一举解决了困扰无数 macOS 开发者多年的后台点击被 AppKit 丢弃的经典难题；
+3. **令人放心的安全与交互设计**：独创 `Dry-run` / `Background` / `Drive` / `Guide`（毛玻璃屏幕画笔标注）四模式；密码框绝对禁止输入与绘制遮挡；硬件级 `UserInputTap` 接管保护做到动鼠标或双击 `Esc` 毫秒级急停，连进程崩溃时都会自动释放卡住的修饰键；
+4. **最具远见的前后端协议解耦**：通过清晰的 `/v1/session` WebSocket + 13 字节二进制帧协议把“端侧感知执行”和“云端大脑推理”彻底解耦——**正是这一设计，让我们无需推倒重写端侧，就能直接把自研的百毫秒云端引擎无缝接入 Freefall！**
 
-1. **云端链路延迟高出近一个数量级（~1.95s vs 百毫秒）**
-   - Freefall 主链路依赖 `EnergyVAD (500ms 静音死等)` + 独立 `STT (~300ms)` + 每轮离散全图重新编码/Prefill（`700–1200ms`）+ 独立安全评审模型 `Decider (~400ms)` 串行阻塞，首动作动辄 **1.9 秒以上**。
-   - 其预览版 Live 模式对接公有 Realtime API 时，由于公有 API 没有真正视频轨，只能用 `input_image` 轮询塞图，被锁死在 **`0.5 FPS`**。
-2. **多屏与长驻桌面场景下的致命稳定性缺陷**
-   - 锁屏或休眠唤醒后 `SCStream` 挂死永不再恢复（画面永久为 `null`）；
-   - 双屏环境下采集流锁死在启动时鼠标所在屏幕，切去副屏 Chrome 时模型依然只看主屏画面导致“睁眼瞎”乱点；
-   - 客户端断连后仅重试 15.5 秒便永久放弃，且启动竞态（早于云端 1 秒启动）下一次都不重试；
-   - 输入框 1px 光标闪烁会欺骗帧差分检测，绕过死循环熔断器导致反复空转。
-3. **中文离线语音缺失 & 外部触发时按键抢焦点**
-   - 缺少开箱即用的离线中文语音听写和遥控器单键“按住说话、松手发送”体验；
-   - 当通过 MCP 或外部触发下发操控指令时，Freefall 不会自动收起自身的命令浮窗并让出焦点，导致 `type` / `press return` 直接打进 Freefall 自己的输入框并被误当成新任务。
-4. **开发重编丢权限 & 缺乏 Agent MCP 生态**
-   - 默认 Ad-hoc 签名导致每次 `swift build` 后 macOS 的 5 项 TCC 隐私权限（录屏、辅助功能、输入监听、麦克风、语音识别）全部失效反复弹窗；
-   - 没有标准 MCP Server，无法让 Claude Code / Codex / Cursor 等本地 Agent 实时看屏（截图 + AX 树）并联动操控 Mac 桌面。
+### 面向“百毫秒极速自建云 + 个人重度日常”的 4 个延伸方向
+
+Freefall 为了兼顾通用公有 API、零门槛开箱与最审慎的安全默认策略，做出了很多合理的权衡；但当我们希望逼近 OpenAI Skydive 的百毫秒响应、并用于自己的双屏中文语音与本地 Agent 联调场景时，需要重点补齐以下 **4 个环节**：
+
+1. **突破公有 API 的云端串行延迟天花板（~1.95s → ~94ms）**
+   - Freefall 面向通用云端 API 的默认主链路需串行经过 `EnergyVAD (500ms 静音判定)` + 独立 `STT (~300ms)` + 每轮离散全图重新 Prefill（`700–1200ms`）+ 独立安全评审模型 `Decider (~400ms)`，单步首动作通常在 **1.9 秒左右**。
+   - 其 Live 预览模式对接公有 Realtime API 时，受限于公有 API 尚无真正视频轨，只能以 `input_image` 轮询塞图，被限制在 **`0.5 FPS`**。
+2. **补齐多屏、锁屏与长时运行下的边界场景**
+   - 锁屏启动或休眠唤醒后 `SCStream` 停帧后的自动防抖恢复；
+   - 双屏环境下 `ScreenCapturer` 跟随前台应用及 `open "App"` 自动切换目标显示器，避免跨屏操作时画面仍停留在初始屏；
+   - 早于云端启动的开机竞态重试与 15.5 秒快速退避耗尽后的唤醒/定时自愈重连；
+   - 输入框 1px 光标闪烁导致的重复动作循环熔断。
+3. **中文离线单键语音、遥控器交互与外部触发焦点保护**
+   - 集成 Apple 原生 `SFSpeechRecognizer(zh-CN)` 实现单键唤起离线中文听写（支持跳过虚拟回环麦、长按松手即发，天然适配小米蓝牙遥控器 + SayAll）；
+   - 当通过 MCP 等外部入口下发键鼠指令时，自动撤销 Freefall 自身输入框焦点、收起浮窗并 `NSApp.deactivate()`，避免按键落入自身输入框。
+4. **本地永久签名工作流 & 标准 MCP Server 生态**
+   - 启用 Freefall 自带的本地自签证书工作流（`FREEFALL_LOCAL_SIGN=1`）让 5 项 macOS TCC 权限跨编译永久保留；
+   - 新增标准 stdio MCP Server，让 Claude Code / Codex / Cursor 等本地 Agent 也能直接调用实时看屏（截图 + 按需 `ax.query` AX 树）与桌面操控能力。
 
 ---
 
@@ -239,7 +249,7 @@ make test
 
 ---
 
-## 八、致谢与许可证
+## 八、特别致谢与许可证
 
-- 本项目原生 macOS 客户端（`client/`）与通信协议规范（`protocol/`）衍生自优秀开源项目 **[Freefall](https://github.com/walidboulanouar/freefall)**（`v0.2.0`，MIT License），特此致谢原作者 Walid Boulanouar 及全部 Freefall 贡献者。
+- **🌟 特别致谢 [Freefall](https://github.com/walidboulanouar/freefall)**（`v0.2.0`，MIT License）：本项目最核心的 macOS 原生客户端底座（`client/`）与前后端通信协议规范（`protocol/`）全部衍生自 Walid Boulanouar 及 Freefall 贡献者们倾心打造的开源杰作。Freefall 在 Swift 6 分层设计、`ScreenCaptureKit`、AX 后台操控、安全护栏与硬件 Barge-In 上的高水准工程质量，让整套百毫秒端云闭环得以快速成为现实。如果你喜欢本项目，也请务必前往原仓库给 **[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)** 点上一颗 Star！
 - 本仓库整体采用 **MIT License** 开源，完整许可证与第三方版权声明见 [LICENSE](LICENSE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
