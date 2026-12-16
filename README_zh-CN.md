@@ -21,6 +21,12 @@
   <a href="README.md">English</a> &nbsp;|&nbsp; <b>简体中文</b>
 </p>
 
+<p align="center">
+  <img src="assets/demo-realtime.gif" alt="Open-Skydive 实机实时演示：流式搜索、精准点击与 0.01ms Guardian 安全拦截" width="820" />
+  <br />
+  <sub><i>自建 A100（Qwen3.8-Flash-Next）真实在线录制：3 步流式搜索（首动作 168 ms）、冷切屏精准点击（218 ms，坐标误差 0.0 px），以及对 "Delete Cluster" 的 0.010 ms Guardian 护栏拦截。</i></sub>
+</p>
+
 Open-Skydive 将开源标杆 **[Freefall](https://github.com/walidboulanouar/freefall)** 的原生 macOS Swift 客户端，与自研超低延迟云端控制引擎（**Skydive-Cloud**）及本地 **MCP Server** 深度整合，让开源多模态模型也能跑出接近 OpenAI Skydive 的实时交互体验——自建 A100 部署 `Qwen3.8-Flash-Next` 首动作中位数低至 **`93.9 ms`**，消费级单卡 RTX 4090 或 Apple Silicon 部署开源 7B / MoE 视觉模型也可达 **`~150–350 ms`**。
 
 ---
@@ -86,6 +92,13 @@ open client/build/Freefall.app
 <p align="center">
   <img src="assets/latency-comparison.png" alt="Open-Skydive 与市面主流桌面操控方案及常用模型对比" width="100%" />
 </p>
+
+<details open>
+<summary><b>实机端到端耗时终端截图（<code>python3 -m skydive_cloud bench</code> 真实 A100 运行输出）</b></summary>
+<p align="center">
+  <img src="assets/live-benchmark-proof.png" alt="skydive_cloud bench 真实终端输出：TTFT P50 87.4ms、First Action P50 130.3ms、0.025ms 安全拦截与 Barge-In 打断" width="100%" />
+</p>
+</details>
 
 | 方案 / 常用模型组合 | 典型单步首动作延迟 | 视觉输入与缓存机制 | 安全护栏耗时 | 部署成本与开放性 | 桌面日常能力（语音 / 多屏 / MCP） |
 | :--- | :---: | :--- | :---: | :--- | :--- |

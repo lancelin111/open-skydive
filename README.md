@@ -21,6 +21,12 @@
   <b>English</b> &nbsp;|&nbsp; <a href="README_zh-CN.md">简体中文</a>
 </p>
 
+<p align="center">
+  <img src="assets/demo-realtime.gif" alt="Live Open-Skydive demo: streaming search + click + 0.01ms Guardian safety hold on real A100 Qwen3.8-Flash-Next" width="820" />
+  <br />
+  <sub><i>Live capture on self-hosted A100 (Qwen3.8-Flash-Next): 3-action streaming search (168 ms first action), cold 540p deploy click (218 ms, 0.0 px error), and 0.010 ms Guardian interception on "Delete Cluster".</i></sub>
+</p>
+
 Open-Skydive pairs **[Freefall](https://github.com/walidboulanouar/freefall)**'s native macOS Swift client with a purpose-built, ultra-low-latency cloud control engine (**Skydive-Cloud**) and a local **MCP server**. It brings OpenAI Skydive-class responsiveness to open-weight multimodal models—hitting **`93.9 ms` median first-action latency** on self-hosted A100 (`Qwen3.8-Flash-Next`) and **`~150–350 ms`** on consumer GPUs or Apple Silicon (`Qwen2.5-VL-7B`, `Qwen3-VL-30B-A3B`, `UI-TARS-7B`).
 
 ---
@@ -86,6 +92,13 @@ Stacked together, standard public-API pipelines typically land around **~1.5–2
 <p align="center">
   <img src="assets/en/latency-comparison.png" alt="Open-Skydive vs Mainstream Computer-Use Models and Stacks" width="100%" />
 </p>
+
+<details open>
+<summary><b>Live End-to-End Benchmark Output (<code>python3 -m skydive_cloud bench</code> on A100 Qwen3.8-Flash-Next)</b></summary>
+<p align="center">
+  <img src="assets/live-benchmark-proof.png" alt="Live terminal output of skydive_cloud bench showing 87.4ms TTFT P50, 130.3ms First Action P50, 0.025ms Guardian safety hold, and Barge-In interrupt" width="100%" />
+</p>
+</details>
 
 | Solution / Model Stack | Typical First-Action Latency | Vision & Caching Strategy | Safety Gate | Hardware & Openness | Everyday macOS Ergonomics |
 | :--- | :---: | :--- | :---: | :--- | :--- |
