@@ -17,21 +17,51 @@
 
 ---
 
-## 一、项目背景：为什么做 Open-Skydive？
+## 一、项目背景：从 Skydive 发布到消费级显卡也能跑的开源复刻
 
-传统的 GUI Computer-Use Agent 普遍采用「整屏截静态图 → Base64 上传 → 离散多轮大模型思考 → JSON Tool Call → 串行安全检查 → 单步点击」的范式，单步延迟动辄 **2–6 秒**，交互体验像在用幻灯片遥控电脑，而且一旦点偏极难中途打断。
+### 1. Skydive 什么时候发布？它的架构是什么？
 
-OpenAI 内部曝光的 macOS 实时桌面操控项目 **Skydive** 彻底改写了这一范式：操作延迟被压缩到 **百毫秒级（~150–300 ms）**，多步动作连贯丝滑，且支持随时语音/键鼠接管（Hardware Barge-In）。但 Skydive 是深度绑定私有流式多模态基座与私有基础设施的闭源系统。
+**2026 年 12 月 14 日**，OpenAI 随 *GPT-6.1 Terra System Card (Skydive Appendix)* 与 macOS ChatGPT 桌面端（`v26.1213` / `v26.1214`，Bundle ID `com.openai.sky.dive`）正式推出了新一代实时桌面操控引擎 **Skydive**。与过去“截静态图 → 思考 → 点击”动辄 2–6 秒一步的传统 Computer-Use Agent 不同，Skydive 把单步响应提速了 **17×（Default）至 26×（Fastest）**，最高可达约 **300 actions/min**，OSWorld 2.1 端到端任务耗时从 ~11 分钟压到 ~2 分钟。
 
-开源社区中，**[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)** 是目前 macOS 生态里把原生端侧工程做到极致的标杆项目——无论是 `ScreenCaptureKit` 零拷贝采集、`CGEvent` / `AXUIElement` 底层操控、硬件级接管打断，还是高度优雅且前后端彻底解耦的 `/v1/session` 协议与近 500 项单元测试，都堪称开源桌面 Agent 客户端的教科书级设计。可以说，**没有 Freefall 这么扎实、干净的客户端底座，我们根本不可能在这么短时间内把端云闭环跑通。**
+通过对客户端包体与协议行为的逆向拆解，我们发现 Skydive 的 43 MB 安装包内**没有任何本地模型权重**，其惊人速度来自一套彻底重构的**端-边-云实时全双工架构**：
+- **端侧零拷贝感知与执行**：`ScreenCaptureKit` 零拷贝抓屏 + `VideoToolbox` 硬编 H.264/HEVC（禁用 B 帧重排，~1.3–1.5 ms/帧）+ `AXUIElement` 语义增量 + 48 kHz Opus 音频直传；底层由 `CGEvent` / `IOKit HID` 执行 17 个受约束动作原语，并内置硬件级 `CGEventTap` 人类优先抢占（"Your Mouse Wins"）。
+- **边/网络层零 RTT 预热传输**：内嵌 `LiveKitWebRTC.framework` 配合 WARP（DTLS 1.3 + SPED + SNAP）与空闲期 `rtc_reservation` 预绑定 Socket/ICE/SDP，经无状态 Go **Edge Relay** 低抖动转发到 K8s **Stateful Transceiver**，在同一条 WebRTC 连接内用 SRTP 传音视频、用 SCTP Stream 0 下发动作指令。
+- **云端连续流式推理与同步安全**：单一大模型（GPT-6.1 Terra）在统一时间线上同时消费音视频流与流式输出动作，配合持续视觉 KV Cache 复用，并用直读隐藏层的**同步激活探针（Activation Probes）+ 低延迟二级监控器**取代高延迟的文本后置安全审核。
 
-同时，由于 Freefall 的定位是面向广大用户的通用开源工具，默认需要兼容各类公有商业 API 与最严格的通用安全策略，因此在「自建百毫秒极速推理云端」以及「中文离线语音 / 双屏重度日常 / MCP 生态联动」上，正好留出了我们可以顺着它的协议继续往前推进的延伸空间。
+### 2. 为什么开源 Freefall 达不到 Skydive 的延迟效果？
 
-**Open-Skydive 正是站在 Freefall 的肩膀上完成的端云全栈实践**：
-1. 拆解并复盘 OpenAI Skydive 的端-边-云低延迟架构设计；
-2. 完整复用并细化加固 Freefall 极其优秀的 macOS 原生 Swift 客户端；
-3. 顺着 Freefall 优雅的 `/v1/session` 协议，从零自研一套百毫秒级 **Skydive-Cloud 云端反应引擎**（支持任意 OpenAI/Anthropic 兼容高速多模态模型，实测对接自建 `Qwen3.8-Flash-Next` 首动作中位数低至 **`93.9 ms`**）；
-4. 补齐**本地离线单键中文语音、蓝牙遥控器一键唤起、双屏自动跟随、永久签名防丢权限、以及本地 stdio MCP Server**，将整套全流程打包为一个开箱即用的开源工程。
+开源社区中，**[walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)** 是目前 macOS 生态里把原生端侧工程做到极致的标杆项目——无论是 `ScreenCaptureKit` 采集、`CGEvent` / `AXUIElement` 底层操控、硬件级接管打断，还是高度优雅且前后端彻底解耦的 `/v1/session` 协议与近 500 项单元测试，都堪称开源桌面 Agent 客户端的教科书级设计。**没有 Freefall 这么扎实的客户端底座，我们根本不可能在这么短时间内把端云闭环跑通。**
+
+但 Freefall 本身面向的是**通用公有商业 API**，受限于公有云接口的物理约束，它的默认链路无法直接复现 Skydive 的百毫秒响应：
+1. **串行语音等待**：主链路需先走本地 `EnergyVAD`（`hangover=500 ms` 静音判定）再串行调独立 STT（`~300 ms`），说完话还没开始看图就已经花掉 **~800 ms**；
+2. **离散全图重算**：传统请求-响应 API 每轮都要把整屏截图重新编解码、重新走完整视觉 Prefill（`700–1200 ms`）；
+3. **串行安全模型税**：每条常规点击默认要串行过一次外部安全评审小模型 `Decider`（再叠加 **~400 ms**）；
+4. **公有 Realtime API 无视频轨**：即便切到 Live 预览模式，OpenAI 公有 Realtime API 并不开放真视频流，只能把截图塞成静态 `input_image` 轮询，帧率被迫锁死在 **`0.5 FPS`**。
+
+这四段延迟叠加后，Freefall 默认链路单步首动作通常在 **~1.95 秒**左右，和 Skydive 的百毫秒体感差了一个数量级。
+
+### 3. 我们的方案与模型选型：A100 跑 `Qwen3.8-Flash-Next`，消费级显卡也能部署哪些模型？
+
+**Open-Skydive 站在 Freefall 优秀的原生端底座之上，从零补齐了 Skydive 风格的百毫秒云端反应引擎（`cloud/skydive_cloud/`）**：利用 Freefall 解耦的 `/v1/session` 协议，引入 **64-Token 对齐 Shadow KV 视觉预填** + **极简行式 Micro-DSL 零等待流式派发** + **`0.012 ms` 亚毫秒级 Guardian 护栏**，彻底干掉上述串行延迟税。
+
+- **本项目实测硬件与模型**：我们在自建 **多卡 NVIDIA A100** 上部署了 **`Qwen3.8-Flash-Next`**（OpenAI 兼容流式推理引擎 + 细粒度 Prefix Cache），端到端首动作中位数压至 **`93.9 ms`**（冷切屏 540p 为 **`225.7 ms`**），正式进入百毫秒级实时操控区间。
+- **没有 A100？消费级显卡 / Apple Silicon 同样开箱可用！**
+  因为 `skydive-cloud` 完全基于标准 **OpenAI / Anthropic SSE 流式协议**，且核心加速手段（Shadow KV 预填 + Micro-DSL 输出砍半 + 0.01ms 护栏）**对任何支持 Prefix Caching 的开源推理引擎（`vLLM` / `SGLang` / `mlx-vlm` / `llama.cpp`）全部生效**。不同档位硬件的模型选型参考如下：
+
+| 你的硬件档位 | 推荐部署的开源多模态 / GUI 模型 | 推荐推理引擎（务必开 Prefix Cache） | 配合本项目预期首动作延迟 |
+| :--- | :--- | :--- | :---: |
+| **数据中心卡（A100 / H100 / H20）** | **`Qwen3.8-Flash-Next`** *(本仓库实测主力)*、`Qwen3-VL-30B-A3B (MoE)`、`UI-TARS-1.5-72B` | `Flash-SM80` / `SGLang` / `vLLM` | **`~90 – 230 ms`** |
+| **高配消费级（RTX 4090 / 5090 24–32GB）**<br/>或 **Mac 32–64GB 统一内存** | **`Qwen3-VL-30B-A3B (MoE 4-bit，强烈推荐)`**、`Qwen3-VL-8B`、`Qwen2.5-VL-7B-Instruct (FP16)`、`UI-TARS-1.5-7B`、`GUI-Owl-7B` | `vLLM --enable-prefix-caching` / `SGLang` / `mlx-vlm` | **`~150 – 350 ms`** |
+| **主流消费级（RTX 4060 Ti / 4070 Ti S / 4080 16GB / 3090 24GB）**<br/>或 **Mac 16–24GB** | **`Qwen2.5-VL-7B-Instruct (AWQ/INT4)`**、`Qwen3-VL-4B (FP16)`、`UI-TARS-7B (INT4)`、`InternVL3-8B (INT4)`、`MiniCPM-V` | `vLLM (AWQ + prefix-caching)` / `SGLang` / `llama.cpp` | **`~200 – 450 ms`** |
+| **入门消费级（RTX 3060 12GB / 4060 8GB）** | **`Qwen2.5-VL-3B-Instruct`**、`Qwen3-VL-2B / 4B (4-bit)`、`UI-TARS-2B` | `llama.cpp server` / `Ollama` / `vLLM` | **`~250 – 600 ms`** |
+| **无本地 GPU（纯 API 零部署）** | 任意低延迟商业视觉 API（如 `Gemini Flash` / `Claude Haiku` / 云端 `Qwen-VL Flash`） | 直接在 `~/.config/skydive/cloud.env` 填写 URL 与 Key | 取决于公网 RTT + 云端 TTFT |
+
+> **选型小贴士**：优先选择 **MoE 稀疏激活视觉模型**（如 `Qwen3-VL-30B-A3B`、`Qwen3.8-Flash` 系列）或 **GUI 坐标专精 7B 模型**（如 `UI-TARS-1.5-7B` / `Qwen2.5-VL-7B`），并确保推理服务开启 **Automatic Prefix Caching**（以单卡 RTX 4090 跑 `vLLM` 为例）：
+> ```bash
+> vllm serve Qwen/Qwen2.5-VL-7B-Instruct \
+>   --port 8000 --enable-prefix-caching --limit-mm-per-prompt '{"image": 1}'
+> ```
+> 启动后只需将 `~/.config/skydive/cloud.env` 中的 `SKYDIVE_BASE_URL=http://127.0.0.1:8000` 和 `SKYDIVE_MODEL=Qwen/Qwen2.5-VL-7B-Instruct` 填好，即可直接享受本项目全套百毫秒级桌面操控能力。
 
 ---
 
