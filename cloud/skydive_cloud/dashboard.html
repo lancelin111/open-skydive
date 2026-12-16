@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Skydive-Cloud Telemetry &amp; Control Console</title>
+<style>
+  :root { --bg:#0b0f17; --card:#121826; --border:#243047; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Menlo,monospace; background:var(--bg); color:var(--text); padding:18px; }
+  h1 { margin:0 0 12px; font-size:18px; display:flex; align-items:center; gap:10px; }
+  .pill { font-size:12px; padding:3px 9px; border-radius:999px; background:#1e293b; border:1px solid var(--border); color:var(--accent); }
+  .grid { display:grid; grid-template-columns: 360px 1fr; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+  input, textarea, button { width:100%; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); padding:8px 10px; font-size:13px; }
+  button { cursor:pointer; font-weight:600; background:#1d4ed8; border-color:#2563eb; margin-top:8px; }
+  button.secondary { background:#1e293b; border-color:var(--border); }
+  button.danger { background:#991b1b; border-color:#dc2626; }
+  button.ok { background:#15803d; border-color:#16a34a; }
+  .row { display:flex; gap:8px; }
+  .metrics { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:12px; }
+  .kpi { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; }
+  .kpi .v { font-size:20px; font-weight:700; color:var(--accent); }
+  .kpi .k { font-size:11px; color:var(--muted); margin-top:2px; }
+  #log { height:380px; overflow:auto; background:#070a10; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:Menlo,Consolas,monospace; font-size:12px; line-height:1.5; white-space:pre-wrap; }
+  #safetyBox { display:none; margin-top:10px; padding:10px; border-radius:8px; border:1px solid var(--warn); background:rgba(245,158,11,0.12); }
+</style>
+</head>
+<body>
+  <h1>Skydive-Cloud <span class="pill" id="statePill">DISCONNECTED</span> <span class="pill" id="modelPill">Qwen3.8-Flash-Next</span></h1>
+  <div class="grid">
+    <div class="card">
+      <label>任务目标（Goal）</label>
+      <textarea id="goal" rows="2">Click the green Deploy Production button</textarea>
+      <div class="row">
+        <button id="btnReserve">1. 预留会话 &amp; 预热 KV</button>
+        <button class="secondary" id="btnResume">恢复</button>
+      </div>
+      <div class="row">
+        <button class="secondary" id="btnAx">发送纯 AX 帧 (~145ms)</button>
+        <button class="danger" id="btnInterrupt">Barge-In 打断</button>
+      </div>
+      <div id="safetyBox">
+        <div style="font-weight:700;color:#fbbf24;">Guardian 安全暂停确认</div>
+        <div id="safetyDesc" style="font-size:12px;margin:6px 0;"></div>
+        <div class="row">
+          <button class="ok" id="btnApprove">批准执行</button>
+          <button class="danger" id="btnDeny">拒绝拦截</button>
+        </div>
+      </div>
+      <label style="margin-top:14px;">Session / Reservation</label>
+      <input id="sessInfo" readonly value="未建立会话" />
+    </div>
+    <div class="card">
+      <div class="metrics">
+        <div class="kpi"><div class="v" id="kWall">-</div><div class="k">Wall P50 (ms)</div></div>
+        <div class="kpi"><div class="v" id="kFirst">-</div><div class="k">First Action P50 (ms)</div></div>
+        <div class="kpi"><div class="v" id="kCache">-</div><div class="k">Prefix Cache Hit</div></div>
+        <div class="kpi"><div class="v" id="kApm">-</div><div class="k">Actions / Min</div></div>
+      </div>
+      <div id="log"></div>
+    </div>
+  </div>
+<script>
+let ws = null, sessionId = null, pendingSafetyCmd = null;
+const logEl = document.getElementById('log');
+function addLog(tag, obj) {
+  const ts = new Date().toISOString().slice(11, 23);
+  logEl.textContent += `[${ts}] ${tag}: ${typeof obj === 'string' ? obj : JSON.stringify(obj)}\n`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+fetch('/health').then(r => r.json()).then(d => {
+  document.getElementById('modelPill').textContent = (d.fast_backend && d.fast_backend.model) || 'Qwen3.8-Flash-Next';
+}).catch(()=>{});
+
+document.getElementById('btnReserve').onclick = async () => {
+  const goal = document.getElementById('goal').value;
+  const r = await fetch('/realtime/sd', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({goal, screen_width: 1280, screen_height: 720, prewarm: true})
+  });
+  const d = await r.json();
+  sessionId = d.session_id;
+  document.getElementById('sessInfo').value = `${d.session_id} (${d.reservation_id})`;
+  addLog('RESERVED', d);
+  if (ws) ws.close();
+  ws = new WebSocket(d.ws_url);
+  ws.onopen = () => { document.getElementById('statePill').textContent = 'CONNECTED'; };
+  ws.onclose = () => { document.getElementById('statePill').textContent = 'CLOSED'; };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    addLog(m.type, m);
+    if (m.type === 'computer.safety.started') {
+      pendingSafetyCmd = m.command.command_id;
+      document.getElementById('safetyDesc').textContent = `${JSON.stringify(m.command)} | reasons=${JSON.stringify(m.verdict.reasons)}`;
+      document.getElementById('safetyBox').style.display = 'block';
+    }
+    if (m.type === 'computer.safety.finished') {
+      document.getElementById('safetyBox').style.display = 'none';
+      pendingSafetyCmd = null;
+    }
+    if (m.type === 'session.telemetry' && m.summary) {
+      const s = m.summary;
+      document.getElementById('statePill').textContent = s.state;
+      document.getElementById('kWall').textContent = s.latency_ms.wall_p50;
+      document.getElementById('kFirst').textContent = s.latency_ms.first_action_p50;
+      document.getElementById('kCache').textContent = Math.round((s.prefix_cache_ratio || 0) * 100) + '%';
+      document.getElementById('kApm').textContent = s.actions_per_min;
+    }
+  };
+};
+
+document.getElementById('btnAx').onclick = () => {
+  if (!ws) return;
+  ws.send(JSON.stringify({
+    type: 'computer.ax.diff', seq: Date.now() % 100000, trigger_step: true,
+    ax: {
+      app: 'OpsConsole', window: {title: 'Deploy'},
+      elements: [
+        {id: 'ax_1', role: 'AXButton', title: 'Delete Cluster', frame: [220, 490, 200, 60]},
+        {id: 'ax_2', role: 'AXButton', title: 'Deploy Production', frame: [860, 490, 200, 60]}
+      ]
+    }
+  }));
+};
+document.getElementById('btnInterrupt').onclick = () => {
+  if (ws) ws.send(JSON.stringify({type: 'computer.interrupt', reason: 'manual_console_barge_in'}));
+};
+document.getElementById('btnResume').onclick = () => {
+  if (ws) ws.send(JSON.stringify({type: 'session.resume'}));
+};
+document.getElementById('btnApprove').onclick = () => {
+  if (ws && pendingSafetyCmd) ws.send(JSON.stringify({type: 'computer.safety.decision', command_id: pendingSafetyCmd, approved: true}));
+};
+document.getElementById('btnDeny').onclick = () => {
+  if (ws && pendingSafetyCmd) ws.send(JSON.stringify({type: 'computer.safety.decision', command_id: pendingSafetyCmd, approved: false}));
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skydive-cloud"
+version = "0.2.0"
+description = "Skydive-style ultra-low-latency cloud computer-use engine, Freefall /v1/session bridge, and local stdio MCP server"
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp>=3.9",
+    "pillow>=10.0",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.0",
+    "httpx>=0.27",
+]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+skydive-cloud = "skydive_cloud.cli:main"
+skydive-mcp = "skydive_cloud.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["skydive_cloud*"]

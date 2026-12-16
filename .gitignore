@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Swift / macOS
+client/.build/
+client/build/
+client/.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+.DS_Store
+
+# Secrets & local config
+.env
+*.env
+!cloud/.env.example
+*.key
+*.pem
+*.p12
+*.log
