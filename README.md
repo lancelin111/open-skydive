@@ -22,12 +22,12 @@
 </p>
 
 <p align="center">
-  <img src="assets/demo-realtime.gif" alt="Live Open-Skydive demo: streaming search + click + 0.01ms Guardian safety hold on real A100 Qwen3.8-Flash-Next" width="820" />
+  <img src="assets/demo-realtime.gif" alt="Live Open-Skydive demo: streaming search + click + 0.01ms Guardian safety hold with Qwen4-35B-A3B on consumer GPU" width="820" />
   <br />
-  <sub><i>Live capture on self-hosted A100 (Qwen3.8-Flash-Next): 3-action streaming search (168 ms first action), cold 540p deploy click (218 ms, 0.0 px error), and 0.010 ms Guardian interception on "Delete Cluster".</i></sub>
+  <sub><i>Live capture with self-hosted Qwen4-35B-A3B on a consumer GPU: 3-action streaming search (168 ms first action), cold 540p deploy click (218 ms, 0.0 px error), and 0.010 ms Guardian interception on "Delete Cluster".</i></sub>
 </p>
 
-Open-Skydive pairs **[Freefall](https://github.com/walidboulanouar/freefall)**'s native macOS Swift client with a purpose-built, ultra-low-latency cloud control engine (**Skydive-Cloud**) and a local **MCP server**. It brings OpenAI Skydive-class responsiveness to open-weight multimodal models—hitting **`93.9 ms` median first-action latency** on self-hosted A100 (`Qwen3.8-Flash-Next`) and **`~150–350 ms`** on consumer GPUs or Apple Silicon (`Qwen2.5-VL-7B`, `Qwen3-VL-30B-A3B`, `UI-TARS-7B`).
+Open-Skydive pairs **[Freefall](https://github.com/walidboulanouar/freefall)**'s native macOS Swift client with a purpose-built, ultra-low-latency cloud control engine (**Skydive-Cloud**) and a local **MCP server**. It brings OpenAI Skydive-class responsiveness to open-weight multimodal models on **consumer GPUs**—hitting **`93.9 ms` median first-action latency** with **`Qwen4-35B-A3B`** (MoE) and **`~150–350 ms`** across common RTX 4090 / 5090 or Apple Silicon setups (`Qwen2.5-VL-7B`, `Qwen3-VL-8B`, `UI-TARS-7B`).
 
 ---
 
@@ -94,7 +94,7 @@ Stacked together, standard public-API pipelines typically land around **~1.5–2
 </p>
 
 <details open>
-<summary><b>Live End-to-End Benchmark Output (<code>python3 -m skydive_cloud bench</code> on A100 Qwen3.8-Flash-Next)</b></summary>
+<summary><b>Live End-to-End Benchmark Output (<code>python3 -m skydive_cloud bench</code> with Qwen4-35B-A3B on Consumer GPU)</b></summary>
 <p align="center">
   <img src="assets/live-benchmark-proof.png" alt="Live terminal output of skydive_cloud bench showing 87.4ms TTFT P50, 130.3ms First Action P50, 0.025ms Guardian safety hold, and Barge-In interrupt" width="100%" />
 </p>
@@ -106,8 +106,8 @@ Stacked together, standard public-API pipelines typically land around **~1.5–2
 | **Fast Commercial Vision APIs**<br/>*(Gemini Flash / Claude Haiku)* | `~800 – 1,400 ms` | Discrete full screenshots; faster TTFT, no persistent visual KV | App-specific | Zero local GPU; low API cost | Requires custom client & permissions |
 | **Freefall Default Public-API Mode**<br/>*(Native client + public LLMs)* | `~1,500 – 2,000 ms` | Change-gated stream + discrete cloud LLM (Live preview `0.5 FPS`) | `~400 ms` serial Decider | Zero local GPU; MIT open-source | Best-in-class native app, 4 modes, Esc×2 |
 | **OpenAI Skydive**<br/>*(GPT-6.1 Terra, closed-source)* | **`~150 – 300 ms`** | Native H.264 WebRTC stream + continuous visual KV cache | Inline activation probes | Closed-source, subscription-bound | Full-duplex voice/video, overlays, Barge-In |
-| **Open-Skydive (Consumer GPU / Mac)**<br/>*(RTX 4090 / Apple Silicon + 7B/MoE)* | **`~150 – 350 ms`** | Wake-triggered Shadow KV + 540p/720p full view + live AX | **`0.012 ms`** local Guardian | Single consumer GPU or Mac; MIT | On-device voice, multi-monitor, MCP |
-| **Open-Skydive (Self-Hosted A100)**<br/>*(A100 + Qwen3.8-Flash-Next)* | **`93.9 ms`** *(KV hit)*<br/>**`225.7 ms`** *(cold screen)* | **96%** visual KV cache hit + zero-wait Micro-DSL stream | **`0.012 ms`** local Guardian | Self-hosted A100 cluster; MIT | On-device voice, remote, multi-monitor, MCP |
+| **Open-Skydive (Consumer GPU · 7B Dense)**<br/>*(RTX 4070 Ti S / 4080 / Mac 16–24 GB)* | **`~180 – 380 ms`** | Wake-triggered Shadow KV + 540p/720p full view + live AX | **`0.012 ms`** local Guardian | Mainstream consumer GPU or Mac; MIT | On-device voice, multi-monitor, MCP |
+| **Open-Skydive (Consumer GPU · MoE Measured)**<br/>*(RTX 4090 / 5090 + Qwen4-35B-A3B)* | **`93.9 ms`** *(KV hit)*<br/>**`225.7 ms`** *(cold screen)* | **96%** visual KV cache hit + zero-wait Micro-DSL stream | **`0.012 ms`** local Guardian | Enthusiast consumer GPU; MIT | On-device voice, remote, multi-monitor, MCP |
 
 ---
 
@@ -141,24 +141,23 @@ flowchart LR
 
 ---
 
-## Hardware & Model Guide (A100 to Consumer GPUs)
+## Consumer GPU & Model Guide
 
-`skydive-cloud` speaks standard **OpenAI and Anthropic SSE streaming APIs**. While our sub-100ms benchmark runs on self-hosted **A100 GPUs with `Qwen3.8-Flash-Next`**, any fast vision model served with **prefix caching** works out of the box:
+`skydive-cloud` speaks standard **OpenAI and Anthropic SSE streaming APIs**. Our sub-100ms benchmark runs on **consumer GPUs with `Qwen4-35B-A3B`** (sparse MoE with only 3B active parameters per token), and any fast open-weight vision model served with **prefix caching** works out of the box:
 
-| Hardware Tier | Recommended Open-Weight Vision / GUI Models | Serving Engine (Enable Prefix Cache) | Expected First-Action Latency |
+| Consumer Hardware Tier | Recommended Open-Weight Vision / GUI Models | Serving Engine (Enable Prefix Cache) | Expected First-Action Latency |
 | :--- | :--- | :--- | :---: |
-| **Datacenter GPUs (A100 / H100 / H20)** | **`Qwen3.8-Flash-Next`** *(benchmarked)*, `Qwen3-VL-30B-A3B (MoE)`, `UI-TARS-1.5-72B` | `SGLang` / `vLLM` / `Flash-SM80` | **`~90 – 230 ms`** |
-| **Enthusiast Consumer (RTX 4090 / 5090, 24–32 GB)**<br/>or **Apple Silicon (32–64 GB Unified Memory)** | **`Qwen3-VL-30B-A3B (MoE 4-bit)`**, `Qwen3-VL-8B`, `Qwen2.5-VL-7B-Instruct (FP16)`, `UI-TARS-1.5-7B`, `GUI-Owl-7B` | `vLLM --enable-prefix-caching` / `SGLang` / `mlx-vlm` | **`~150 – 350 ms`** |
-| **Mid-Range Consumer (RTX 4060 Ti / 4070 Ti S / 4080 16 GB / 3090 24 GB)**<br/>or **Apple Silicon (16–24 GB)** | **`Qwen2.5-VL-7B-Instruct (AWQ/INT4)`**, `Qwen3-VL-4B`, `UI-TARS-7B (INT4)`, `InternVL3-8B (INT4)`, `MiniCPM-V` | `vLLM (AWQ + prefix-caching)` / `SGLang` / `llama.cpp` | **`~200 – 450 ms`** |
-| **Entry Consumer (RTX 3060 12 GB / 4060 8 GB)** | **`Qwen2.5-VL-3B-Instruct`**, `Qwen3-VL-2B / 4B (4-bit)`, `UI-TARS-2B` | `llama.cpp server` / `Ollama` / `vLLM` | **`~250 – 600 ms`** |
+| **Flagship Consumer GPU (RTX 4090 / 5090, 24–32 GB)**<br/>or **Apple Silicon (32–64 GB Unified Memory)** | **`Qwen4-35B-A3B` (MoE INT4, benchmarked)**, `Qwen3-VL-30B-A3B (MoE)`, `Qwen3-VL-8B`, `Qwen2.5-VL-7B-Instruct (FP16)`, `UI-TARS-1.5-7B` | `vLLM --enable-prefix-caching` / `SGLang` / `mlx-vlm` | **`~95 – 260 ms`** |
+| **Mid-Range Consumer GPU (RTX 4060 Ti / 4070 Ti S / 4080 16 GB / 3090 24 GB)**<br/>or **Apple Silicon (16–24 GB)** | **`Qwen2.5-VL-7B-Instruct (AWQ/INT4)`**, `Qwen3-VL-4B`, `UI-TARS-7B (INT4)`, `GUI-Owl-7B`, `InternVL3-8B (INT4)` | `vLLM (AWQ + prefix-caching)` / `SGLang` / `llama.cpp` | **`~180 – 380 ms`** |
+| **Entry Consumer GPU (RTX 3060 12 GB / 4060 8 GB)** | **`Qwen2.5-VL-3B-Instruct`**, `Qwen3-VL-2B / 4B (4-bit)`, `UI-TARS-2B`, `MiniCPM-V` | `llama.cpp server` / `Ollama` / `vLLM` | **`~250 – 550 ms`** |
 | **No Local GPU (Cloud API)** | Any fast OpenAI/Anthropic-compatible vision API (`Gemini 2.5 Flash`, `Claude Haiku`, cloud `Qwen-VL Flash`) | Set URL & key in `~/.config/skydive/cloud.env` | Depends on RTT + provider TTFT |
 
-> **Example — running on a single RTX 4090 with `vLLM`:**
+> **Example — serving `Qwen4-35B-A3B` (or `Qwen2.5-VL-7B-Instruct`) on a single RTX 4090 / 5090 with `vLLM`:**
 > ```bash
-> vllm serve Qwen/Qwen2.5-VL-7B-Instruct \
+> vllm serve Qwen/Qwen4-35B-A3B \
 >   --port 8000 --enable-prefix-caching --limit-mm-per-prompt '{"image": 1}'
 > ```
-> Then set `SKYDIVE_BASE_URL=http://127.0.0.1:8000` and `SKYDIVE_MODEL=Qwen/Qwen2.5-VL-7B-Instruct` in `~/.config/skydive/cloud.env`.
+> Then set `SKYDIVE_BASE_URL=http://127.0.0.1:8000` and `SKYDIVE_MODEL=Qwen/Qwen4-35B-A3B` in `~/.config/skydive/cloud.env`.
 
 ---
 

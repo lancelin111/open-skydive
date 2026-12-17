@@ -28,7 +28,7 @@ class MockQwenClient:
     """可控延迟与动作序列的 Mock 推理客户端，用于验证云端状态机、影子预填与并发取消边界。"""
 
     def __init__(self, scripted_turns: list[tuple[list[dict[str, Any]], float]]) -> None:
-        self.cfg = LLMBackendConfig(model="mock-qwen3.8-flash-next")
+        self.cfg = LLMBackendConfig(model="mock-qwen4-35b-a3b")
         self.scripted_turns = list(scripted_turns)
         self.turn_idx = 0
         self.prewarm_calls = 0

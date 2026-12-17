@@ -1,10 +1,10 @@
 """Prefix-Cache 友好的云端会话上下文引擎（Micro-DSL / JSON 双模 + 64-Token 多模态对齐桥接）。
 
-核心优化原理（针对 Flash-SM80 / Qwen3.8-Flash-Next 弹性 GPU Prefix Cache）：
+核心优化原理（针对支持 GPU Prefix Cache 的 vLLM / SGLang / Qwen4-35B-A3B 推理引擎）：
 1. 默认采用极简行式 Micro-DSL（如 `c 750 722` / `t OOMKilled` / `k Return`），输出 token 较 JSON 砍半（-52%），
    连发 3 步仅 ~19 tokens，端到端解码时间从 ~45-85ms 压至 ~18-35ms；
 2. 在多模态 `image_url` 紧后放置固定长度 ~68 token 的 `MULTIMODAL_CACHE_BRIDGE`（大于 64-token 网格步长），
-   确保 `sm80-serve --prefix-cache-fine-cut` 的快照切点 `P = floor((len-1)/64)*64` 100% 落在 `<|vision_end|>` 之后、
+   确保推理引擎的 64-token 网格前缀缓存切点 `P = floor((len-1)/64)*64` 100% 落在 `<|vision_end|>` 之后、
    动态 `GOAL:` 之前，从而让后台影子预填把全部 510~920 个视觉 KV token 稳稳锁入 GPU HBM；
 3. 历史多轮绝不残留图像字节，严格只追加 1 行纯文本动作账本，第 1 轮与第 50 轮同等百毫秒响应。
 """

@@ -27,7 +27,7 @@
 </style>
 </head>
 <body>
-  <h1>Skydive-Cloud <span class="pill" id="statePill">DISCONNECTED</span> <span class="pill" id="modelPill">Qwen3.8-Flash-Next</span></h1>
+  <h1>Skydive-Cloud <span class="pill" id="statePill">DISCONNECTED</span> <span class="pill" id="modelPill">Qwen4-35B-A3B</span></h1>
   <div class="grid">
     <div class="card">
       <label>任务目标（Goal）</label>
@@ -70,7 +70,7 @@ function addLog(tag, obj) {
   logEl.scrollTop = logEl.scrollHeight;
 }
 fetch('/health').then(r => r.json()).then(d => {
-  document.getElementById('modelPill').textContent = (d.fast_backend && d.fast_backend.model) || 'Qwen3.8-Flash-Next';
+  document.getElementById('modelPill').textContent = (d.fast_backend && d.fast_backend.model) || 'Qwen4-35B-A3B';
 }).catch(()=>{});
 
 document.getElementById('btnReserve').onclick = async () => {

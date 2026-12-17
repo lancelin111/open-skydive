@@ -1,4 +1,4 @@
-"""Qwen3.8-Flash-Next (Flash-SM80) 长连接流式推理器 + 双模（Micro-DSL / JSON）零等待增量动作解析器。"""
+"""高速多模态大模型（Qwen4-35B-A3B / OpenAI 兼容）长连接流式推理器 + 双模零等待增量动作解析器。"""
 
 from __future__ import annotations
 
@@ -379,7 +379,7 @@ def _openai_msgs_to_anthropic(messages: list[dict[str, Any]]) -> tuple[str, list
 
 
 class QwenRealtimeClient:
-    """基于 aiohttp 长连接池的 Qwen3.8-Flash-Next (Flash-SM80) 极速流式客户端。"""
+    """基于 aiohttp 长连接池的 OpenAI / Anthropic 兼容极速流式推理客户端。"""
 
     def __init__(self, cfg: LLMBackendConfig) -> None:
         self.cfg = cfg

@@ -15,11 +15,11 @@ def _env_bool(name: str, default: bool) -> bool:
 
 @dataclasses.dataclass
 class LLMBackendConfig:
-    """上游推理引擎配置（默认对接 Flash-SM80 / OpenAI 兼容 SSE 流式接口）。"""
+    """上游推理引擎配置（默认对接 OpenAI / vLLM / SGLang 兼容 SSE 流式接口）。"""
 
     base_url: str = "http://127.0.0.1:8000"
     api_key: str = ""
-    model: str = "qwen3.8-flash-next"
+    model: str = "qwen4-35b-a3b"
     protocol: str = "openai"  # "openai" (/v1/chat/completions 直通省一层转换) | "anthropic" (/v1/messages)
     temperature: float = 0.0
     max_tokens: int = 384
@@ -102,7 +102,7 @@ class CloudConfig:
         fast = LLMBackendConfig(
             base_url=os.environ.get("SKYDIVE_LLM_BASE_URL", "http://127.0.0.1:8000").rstrip("/"),
             api_key=os.environ.get("SKYDIVE_LLM_API_KEY", ""),
-            model=os.environ.get("SKYDIVE_LLM_MODEL", "qwen3.8-flash-next"),
+            model=os.environ.get("SKYDIVE_LLM_MODEL", "qwen4-35b-a3b"),
             protocol=os.environ.get("SKYDIVE_LLM_PROTOCOL", "openai").strip().lower(),
             temperature=float(os.environ.get("SKYDIVE_LLM_TEMPERATURE", "0.0")),
             max_tokens=int(os.environ.get("SKYDIVE_LLM_MAX_TOKENS", "192")),

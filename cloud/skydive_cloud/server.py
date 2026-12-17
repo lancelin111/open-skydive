@@ -1,7 +1,7 @@
 """Skydive-Cloud Edge Relay + Stateful Transceiver 全双工 HTTP/WebSocket 服务器。
 
 对外暴露 Skydive 同款实时会话端点：
-- POST /realtime/sd                  -> 会话预留 + Qwen3.8-Flash-Next 静态前缀缓存预热
+- POST /realtime/sd                  -> 会话预留 + 多模态静态前缀缓存预热
 - WS   /realtime/sd/{session_id}     -> 全双工低延迟二进制帧 + JSON 动作/安全/打断双通道
 - POST /realtime/sd/{session_id}/step -> 单步同步调试/压测接口
 - GET  /realtime/sd/{session_id}/telemetry -> 实时延迟分位数与动作速率遥测

@@ -41,7 +41,7 @@ def main() -> int:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("SKYDIVE_PORT", "8766"))
     base_url = os.environ.get("SKYDIVE_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
     api_key = os.environ.get("SKYDIVE_API_KEY", "").strip()
-    model = os.environ.get("SKYDIVE_MODEL", "qwen3.8-flash-next").strip()
+    model = os.environ.get("SKYDIVE_MODEL", "qwen4-35b-a3b").strip()
     max_tokens = int(os.environ.get("SKYDIVE_MAX_TOKENS", "384"))
 
     cfg = CloudConfig(

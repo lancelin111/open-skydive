@@ -256,13 +256,13 @@ async def run_live_cloud_benchmark(cloud_url: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="skydive-cloud", description="Skydive Cloud Engine powered by Qwen3.8-Flash-Next")
+    ap = argparse.ArgumentParser(prog="skydive-cloud", description="Skydive Cloud Engine powered by fast multimodal LLMs (e.g. Qwen4-35B-A3B)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sp_srv = sub.add_parser("serve", help="启动 Skydive-Cloud Edge Relay + Stateful Transceiver 服务")
     sp_srv.add_argument("--host", default=None)
     sp_srv.add_argument("--port", type=int, default=None)
-    sp_srv.add_argument("--llm-url", default=None, help="Flash-SM80 / OpenAI 兼容推理地址")
+    sp_srv.add_argument("--llm-url", default=None, help="vLLM / SGLang / OpenAI 兼容推理地址")
     sp_srv.add_argument("--model", default=None)
     sp_srv.add_argument("--protocol", choices=("openai", "anthropic"), default=None)
 

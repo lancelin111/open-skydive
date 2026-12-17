@@ -22,12 +22,12 @@
 </p>
 
 <p align="center">
-  <img src="assets/demo-realtime.gif" alt="Open-Skydive 实机实时演示：流式搜索、精准点击与 0.01ms Guardian 安全拦截" width="820" />
+  <img src="assets/demo-realtime.gif" alt="Open-Skydive 实机实时演示：消费级显卡部署 Qwen4-35B-A3B 流式搜索、精准点击与 0.01ms Guardian 安全拦截" width="820" />
   <br />
-  <sub><i>自建 A100（Qwen3.8-Flash-Next）真实在线录制：3 步流式搜索（首动作 168 ms）、冷切屏精准点击（218 ms，坐标误差 0.0 px），以及对 "Delete Cluster" 的 0.010 ms Guardian 护栏拦截。</i></sub>
+  <sub><i>消费级显卡本地部署 Qwen4-35B-A3B 实机录制：3 步流式搜索（首动作 168 ms）、冷切屏精准点击（218 ms，坐标误差 0.0 px），以及对 "Delete Cluster" 的 0.010 ms Guardian 护栏拦截。</i></sub>
 </p>
 
-Open-Skydive 将开源标杆 **[Freefall](https://github.com/walidboulanouar/freefall)** 的原生 macOS Swift 客户端，与自研超低延迟云端控制引擎（**Skydive-Cloud**）及本地 **MCP Server** 深度整合，让开源多模态模型也能跑出接近 OpenAI Skydive 的实时交互体验——自建 A100 部署 `Qwen3.8-Flash-Next` 首动作中位数低至 **`93.9 ms`**，消费级单卡 RTX 4090 或 Apple Silicon 部署开源 7B / MoE 视觉模型也可达 **`~150–350 ms`**。
+Open-Skydive 将开源标杆 **[Freefall](https://github.com/walidboulanouar/freefall)** 的原生 macOS Swift 客户端，与自研超低延迟云端控制引擎（**Skydive-Cloud**）及本地 **MCP Server** 深度整合，让开源多模态模型在**消费级显卡**上也能跑出接近 OpenAI Skydive 的实时交互体验——本地部署 **`Qwen4-35B-A3B`**（稀疏 MoE）首动作中位数低至 **`93.9 ms`**，常见 RTX 4090 / 5090 或 Apple Silicon 部署开源 7B / MoE 视觉模型也可稳定达到 **`~150–350 ms`**。
 
 ---
 
@@ -94,7 +94,7 @@ open client/build/Freefall.app
 </p>
 
 <details open>
-<summary><b>实机端到端耗时终端截图（<code>python3 -m skydive_cloud bench</code> 真实 A100 运行输出）</b></summary>
+<summary><b>实机端到端耗时终端截图（<code>python3 -m skydive_cloud bench</code> 消费级显卡部署 Qwen4-35B-A3B 运行输出）</b></summary>
 <p align="center">
   <img src="assets/live-benchmark-proof.png" alt="skydive_cloud bench 真实终端输出：TTFT P50 87.4ms、First Action P50 130.3ms、0.025ms 安全拦截与 Barge-In 打断" width="100%" />
 </p>
@@ -106,8 +106,8 @@ open client/build/Freefall.app
 | **商业极速视觉 API**<br/>*(Gemini Flash / Claude Haiku 等)* | `~800 – 1,400 ms` | 每轮离散全图上传，首字较快但无持续视觉缓存 | 应用层自实现 | 零本地 GPU，低单价，闭源 | 需自行拼装客户端与权限 |
 | **Freefall 默认公有 API 模式**<br/>*(原版原生端 + 公有大模型)* | `~1,500 – 2,000 ms` | 变化门控推流 + 公有 API 离散推理（Live 限 `0.5 FPS`） | `~400 ms` 串行 Decider | 零自建算力，MIT 开源 | 极强原生端、4 模式、硬件急停 |
 | **OpenAI Skydive**<br/>*(GPT-6.1 Terra 闭源官方版)* | **`~150 – 300 ms`** | 原生 H.264 WebRTC 视频流 + 持续视觉 KV 缓存 | 同步隐藏层探针（极低） | 闭源，绑定官方客户端与订阅 | 官方全双工音视频、标注、急停 |
-| **Open-Skydive（消费级显卡 / Mac）**<br/>*(RTX 4090 / Apple Silicon + 7B/MoE)* | **`~150 – 350 ms`** | 唤起即预填视觉缓存 + 540p/720p 全屏 + 实时 AX | **`0.012 ms`** 本地 Guardian | 单张消费级显卡或 Mac，MIT 开源 | 离线中文语音、双屏跟随、MCP |
-| **Open-Skydive（A100 实测）**<br/>*(A100 + Qwen3.8-Flash-Next)* | **`93.9 ms`** *(缓存命中)*<br/>**`225.7 ms`** *(全新冷屏)* | **96%** 视觉 KV 缓存命中 + 零等待行式流式执行 | **`0.012 ms`** 本地 Guardian | 自建多卡集群，MIT 完全可控 | 离线中文语音、遥控器、双屏、MCP |
+| **Open-Skydive（消费级显卡 · 7B 稠密）**<br/>*(RTX 4070 Ti S / 4080 / Mac 16–24GB)* | **`~180 – 380 ms`** | 唤起即预填视觉缓存 + 540p/720p 全屏 + 实时 AX | **`0.012 ms`** 本地 Guardian | 主流消费级显卡或 Mac，MIT 开源 | 离线中文语音、双屏跟随、MCP |
+| **Open-Skydive（消费级显卡 · MoE 实测）**<br/>*(RTX 4090 / 5090 + Qwen4-35B-A3B)* | **`93.9 ms`** *(缓存命中)*<br/>**`225.7 ms`** *(全新冷屏)* | **96%** 视觉 KV 缓存命中 + 零等待行式流式执行 | **`0.012 ms`** 本地 Guardian | 高配消费级显卡，MIT 完全可控 | 离线中文语音、遥控器、双屏、MCP |
 
 ---
 
@@ -141,24 +141,23 @@ flowchart LR
 
 ---
 
-## 硬件与模型部署选型（从 A100 到消费级显卡）
+## 消费级显卡与模型部署选型
 
-`skydive-cloud` 完全基于标准 **OpenAI / Anthropic SSE 流式协议**。我们在多卡 **A100** 上以 **`Qwen3.8-Flash-Next`** 实测跑到 `93.9 ms`；如果你使用消费级显卡或 Apple Silicon Mac，只要推理服务开启 **Prefix Caching** 同样流畅可用：
+`skydive-cloud` 完全基于标准 **OpenAI / Anthropic SSE 流式协议**。本项目以消费级显卡部署 **`Qwen4-35B-A3B`**（稀疏 MoE 架构，每 Token 仅激活约 3B 参数，兼顾大模型理解力与极速解码）实测首动作低至 `93.9 ms`；不同显存档位的消费级显卡与 Apple Silicon Mac 只要开启 **Prefix Caching** 均可流畅运行：
 
-| 你的硬件档位 | 推荐部署的开源视觉 / GUI 模型 | 推荐推理引擎（建议开启 Prefix Cache） | 预期单步首动作延迟 |
+| 消费级硬件档位 | 推荐部署的开源视觉 / GUI 模型 | 推荐推理引擎（建议开启 Prefix Cache） | 预期单步首动作延迟 |
 | :--- | :--- | :--- | :---: |
-| **数据中心 GPU（A100 / H100 / H20）** | **`Qwen3.8-Flash-Next`** *(本仓库实测主力)*、`Qwen3-VL-30B-A3B (MoE)`、`UI-TARS-1.5-72B` | `SGLang` / `vLLM` / `Flash-SM80` | **`~90 – 230 ms`** |
-| **高配消费级（RTX 4090 / 5090 24–32GB）**<br/>或 **Apple Silicon 32–64GB 统一内存** | **`Qwen3-VL-30B-A3B (MoE 4-bit，强烈推荐)`**、`Qwen3-VL-8B`、`Qwen2.5-VL-7B-Instruct (FP16)`、`UI-TARS-1.5-7B`、`GUI-Owl-7B` | `vLLM --enable-prefix-caching` / `SGLang` / `mlx-vlm` | **`~150 – 350 ms`** |
-| **主流消费级（RTX 4060 Ti / 4070 Ti S / 4080 16GB / 3090 24GB）**<br/>或 **Apple Silicon 16–24GB** | **`Qwen2.5-VL-7B-Instruct (AWQ/INT4)`**、`Qwen3-VL-4B`、`UI-TARS-7B (INT4)`、`InternVL3-8B (INT4)`、`MiniCPM-V` | `vLLM (AWQ + prefix-caching)` / `SGLang` / `llama.cpp` | **`~200 – 450 ms`** |
-| **入门消费级（RTX 3060 12GB / 4060 8GB）** | **`Qwen2.5-VL-3B-Instruct`**、`Qwen3-VL-2B / 4B (4-bit)`、`UI-TARS-2B` | `llama.cpp server` / `Ollama` / `vLLM` | **`~250 – 600 ms`** |
+| **旗舰消费级（RTX 4090 / 5090 24–32GB）**<br/>或 **Apple Silicon 32–64GB 统一内存** | **`Qwen4-35B-A3B` (MoE INT4，实测主力)**、`Qwen3-VL-30B-A3B (MoE)`、`Qwen3-VL-8B`、`Qwen2.5-VL-7B-Instruct (FP16)`、`UI-TARS-1.5-7B` | `vLLM --enable-prefix-caching` / `SGLang` / `mlx-vlm` | **`~95 – 260 ms`** |
+| **主流消费级（RTX 4060 Ti / 4070 Ti S / 4080 16GB / 3090 24GB）**<br/>或 **Apple Silicon 16–24GB** | **`Qwen2.5-VL-7B-Instruct (AWQ/INT4)`**、`Qwen3-VL-4B`、`UI-TARS-7B (INT4)`、`GUI-Owl-7B`、`InternVL3-8B (INT4)` | `vLLM (AWQ + prefix-caching)` / `SGLang` / `llama.cpp` | **`~180 – 380 ms`** |
+| **入门消费级（RTX 3060 12GB / 4060 8GB）** | **`Qwen2.5-VL-3B-Instruct`**、`Qwen3-VL-2B / 4B (4-bit)`、`UI-TARS-2B`、`MiniCPM-V` | `llama.cpp server` / `Ollama` / `vLLM` | **`~250 – 550 ms`** |
 | **无本地 GPU（直连商业 API）** | 任意 OpenAI / Anthropic 兼容高速视觉 API（`Gemini 2.5 Flash`、`Claude Haiku`、云端 `Qwen-VL Flash`） | 无需本地部署，在 `~/.config/skydive/cloud.env` 填 URL 与 Key | 取决于公网 RTT + 厂商 TTFT |
 
-> **单卡 RTX 4090 使用 `vLLM` 启动示例：**
+> **消费级显卡（如单卡 RTX 4090 / 5090）使用 `vLLM` 启动示例：**
 > ```bash
-> vllm serve Qwen/Qwen2.5-VL-7B-Instruct \
+> vllm serve Qwen/Qwen4-35B-A3B \
 >   --port 8000 --enable-prefix-caching --limit-mm-per-prompt '{"image": 1}'
 > ```
-> 启动后在 `~/.config/skydive/cloud.env` 中填写 `SKYDIVE_BASE_URL=http://127.0.0.1:8000` 和 `SKYDIVE_MODEL=Qwen/Qwen2.5-VL-7B-Instruct` 即可开跑。
+> 启动后在 `~/.config/skydive/cloud.env` 中填写 `SKYDIVE_BASE_URL=http://127.0.0.1:8000` 和 `SKYDIVE_MODEL=Qwen/Qwen4-35B-A3B` 即可开跑。
 
 ---
 

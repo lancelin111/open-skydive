@@ -1,7 +1,7 @@
 """Freefall 原生客户端（macOS Swift / Windows & Linux Rust）`/v1/session` 协议适配层。
 
 将 Freefall 客户端发来的标准协议（13 字节二进制 MediaFrame + Envelope JSON）无缝桥接到
-`StatefulSessionTransceiver`（Qwen3.8-Flash-Next 百毫秒云端引擎）：
+`StatefulSessionTransceiver`（百毫秒多模态云端引擎）：
 - 静置画面到达时自动防抖触发异步 64-Token 对齐 Shadow 多模态 KV 预填；
 - 用户指令 (`input.text.append`) 到达时若命中最新影子帧直接零 `prep_ms` 极速出招；
 - 自动把 Skydive 17 动词 + `[0,1000]` 归一化坐标精确映射并边界钳位到 Freefall 帧像素命令行；
@@ -354,7 +354,7 @@ class FreefallSessionBridge:
             "session.created",
             session=self.session_id,
             brain="skydive-cloud/0.2",
-            provider=f"flash-sm80:{self.tx.cfg.fast_backend.model}",
+            provider=f"skydive:{self.tx.cfg.fast_backend.model}",
             decider="guardian-v2",
             voice_local=True,
         )

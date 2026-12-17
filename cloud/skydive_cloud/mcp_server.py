@@ -2,7 +2,7 @@
 """Skydive + Freefall 本地 MCP Server（stdio 传输，适配 Claude Code / Codex / Cursor 等任意 MCP 客户端）。
 
 通过本机 loopback HTTP (`SKYDIVE_CLOUD_URL`，默认 `http://127.0.0.1:8766`) 直接桥接到正在运行的
-`skydive-cloud`（4+1× A100 Qwen3.8-Flash-Next）与 `Freefall.app` 原生 macOS 客户端，
+`skydive-cloud`（Qwen4-35B-A3B 等高速多模态模型）与 `Freefall.app` 原生 macOS 客户端，
 让 Claude Code / Codex / Cursor 等本地 Agent 具备实时看屏（JPEG + AX）和百毫秒级 Mac 桌面操控能力。
 """
 
@@ -88,7 +88,7 @@ def build_mcp() -> FastMCP:
         wait: bool = True,
         timeout_s: float = 45.0,
     ) -> dict[str, Any]:
-        """向 Skydive + Freefall 派发自然语言桌面任务（由 Qwen3.8-Flash-Next 视觉闭环自动执行）。
+        """向 Skydive + Freefall 派发自然语言桌面任务（由高速视觉闭环模型自动执行）。
 
         - `text`: 任务描述，例如「打开 Google Chrome 搜一下今天中概股走势并总结」。
         - `mode`: 可选临时切换模式（`drive` / `background` / `guide` / `dry-run`），默认沿用 Freefall 当前模式。
